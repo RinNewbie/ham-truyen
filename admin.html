@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quản trị</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+<style>
+:root{--desk:#a9c9c9;--face:#ecebe5;--hi:#ffffff;--sh:#b2b0a8;--dk:#3a3a3a;--ink:#222;--paper:#fffefb;--t1:#4a6f9c;--t2:#7fa6cf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#043b3b;--face:#3b3b3b;--hi:#6b6b6b;--sh:#1b1b1b;--dk:#000;--ink:#eee;--paper:#222;--t1:#1a2a70;--t2:#2a5f9a}}
+:root[data-theme="dark"]{--desk:#043b3b;--face:#3b3b3b;--hi:#6b6b6b;--sh:#1b1b1b;--dk:#000;--ink:#eee;--paper:#222;--t1:#1a2a70;--t2:#2a5f9a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--desk);color:var(--ink);font:14px Tahoma,"MS Sans Serif",Verdana,sans-serif}
+button,input,select{font:inherit;color:var(--ink)}
+.raised{background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--sh)}
+.sunk{background:var(--paper);border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh);box-shadow:inset 1px 1px var(--dk)}
+.btn{background:var(--face);border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px var(--sh);padding:3px 12px;cursor:pointer;min-height:26px}
+.btn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px var(--sh)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible,li:focus-visible{outline:2px dotted var(--ink);outline-offset:-5px}
+.desk{height:100%;display:flex;flex-direction:column}
+.area{flex:1;min-height:0;position:relative;padding:12px}
+.win{display:flex;flex-direction:column;min-height:0}
+.tb{background:linear-gradient(90deg,var(--t1),var(--t2));color:#fff;padding:3px 4px 3px 8px;display:flex;align-items:center;justify-content:space-between;font-weight:700}
+.tb .btn{padding:0 8px;min-height:20px;line-height:1}
+#main{max-width:1000px;margin:0 auto;height:100%}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px}
+.bar input[type=search]{flex:1;min-width:160px;padding:4px 6px}
+.bar select{padding:3px}
+.fld{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.fld.grow{flex:1;min-width:200px}
+.fld select{max-width:min(240px,60vw)}
+#vw{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;padding:3px 10px;min-height:26px;font-size:inherit;line-height:1}
+[data-skin="nokia"] #vw{padding:5px 8px 3px;min-height:28px;font-size:19px}
+@media (max-width:760px){.fld.grow{flex:1 1 100%}}
+.body{flex:1;min-height:0;display:flex;gap:6px;padding:0 6px 6px}
+#genres{list-style:none;margin:0;padding:4px;width:170px;overflow:auto;flex:none}
+#genres li{padding:4px 6px;cursor:pointer;display:flex;justify-content:space-between;gap:6px}
+#genres li[aria-selected=true]{background:var(--t1);color:#fff}
+.list{flex:1;min-width:0;overflow:auto}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;text-align:left;padding:4px 8px;background:var(--face);border-bottom:2px solid var(--sh);font-weight:400}
+td{padding:5px 8px;border-bottom:1px solid color-mix(in srgb,var(--sh) 35%,transparent)}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr:focus-visible{background:var(--t1);color:#fff}
+.status{padding:3px 8px;font-size:12px}
+.empty{padding:28px 16px;text-align:center}
+.layer{position:absolute;inset:0;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;padding:12px;z-index:5}
+.layer .win{width:min(680px,100%);max-height:100%}
+.layer[hidden]{display:none}
+#layer2{z-index:6;background:none;padding:0}
+#layer2 .win{width:100%;height:100%;max-height:none}
+#layer2 .read{flex:1;min-height:0;margin:6px;padding:28px max(22px,calc((100% - 68ch)/2));font-size:19px}
+[data-skin="nokia"] #layer2 .read{font-size:22px}
+.read{padding:16px 22px;overflow:auto;font:17px/1.75 Georgia,"Times New Roman",serif;background:var(--paper);margin:6px;max-width:100%}
+.read h2{margin:0 0 2px;font-size:24px;line-height:1.3}
+.read .meta{font:13px Tahoma,sans-serif;opacity:.75;margin-bottom:14px}
+.read p{margin:0 0 1em;max-width:66ch}
+form{padding:10px;display:grid;gap:8px;overflow:auto}
+form label{display:grid;gap:3px}
+form input,form select,form textarea{padding:4px 6px;font:inherit;color:var(--ink);background:var(--paper);border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
+textarea{min-height:140px;resize:vertical}
+fieldset{border:2px groove var(--sh);margin:0;padding:6px 8px}
+form label.chk{display:inline-flex;align-items:center;gap:4px;margin:2px 12px 2px 0}
+form label.chk input{padding:0}
+.th{width:26px;height:36px;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--sh)}
+#grid:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;padding:12px}
+.card{cursor:pointer;text-align:center;font-size:12px;padding:4px}
+.card img{width:100%;aspect-ratio:5/7;object-fit:cover;display:block;border:2px solid var(--sh);margin-bottom:4px}
+.card:hover,.card:focus-visible{background:var(--t1);color:#fff}
+.rhead{display:flex;gap:16px;align-items:flex-start;margin-bottom:14px}
+.big{width:120px;aspect-ratio:5/7;object-fit:cover;border:2px solid var(--sh);flex:none}
+.rhead .meta{margin-bottom:0}
+.tt{display:flex;align-items:center}
+.tt .th{flex:none}
+.tt span{min-width:0}
+.bri{display:flex;align-items:center;gap:4px;margin-left:6px}
+.bri input{width:90px;accent-color:var(--t1)}
+.acts{flex-wrap:wrap;align-items:center}
+.mus{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-right:auto}
+.mus select{padding:3px}
+.mus input{width:80px;accent-color:var(--t1)}
+#mt{margin-left:6px;padding:3px 8px}
+[hidden]{display:none!important}
+.sec{font-size:.8em;letter-spacing:.04em;text-transform:uppercase;margin:18px 0 6px;opacity:.8}
+.toc{list-style:none;margin:0;padding:0}
+#layer2 .win{position:relative}
+.tocp{position:absolute;left:8px;bottom:52px;width:min(340px,calc(100% - 16px));max-height:60%;overflow:auto;z-index:3}
+.tocb.cur{font-weight:700}
+.tocb{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--sh) 40%,transparent);padding:9px 6px;cursor:pointer;font:inherit;color:inherit}
+.tocb:hover,.tocb:focus-visible{background:var(--t1);color:var(--paper)}
+.dd{position:relative}
+.dd .btn{width:100%;text-align:left}
+.ddp{position:absolute;z-index:3;left:0;right:0;top:100%;max-height:190px;overflow:auto;padding:6px 8px}
+.ddp label.chk{display:flex;margin:3px 0}
+.card b,.read h2{text-wrap:balance}
+.acts{display:flex;gap:8px;justify-content:flex-end;padding:0 6px 6px}
+.task{display:flex;align-items:center;gap:8px;padding:4px;position:relative}
+.task .clock{margin-left:auto;padding:3px 10px;font-size:12px}
+#menu{position:absolute;bottom:100%;left:4px;width:210px;padding:4px;display:none;z-index:9}
+#menu.on{display:block}
+#menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px;cursor:pointer}
+#menu button:hover{background:var(--t1);color:#fff}
+@media (max-width:620px){.area{padding:4px}.body{flex-direction:column}#genres{width:auto;display:flex;flex-wrap:wrap;gap:2px;max-height:none}#genres li{gap:6px}.col-ch{display:none}.big{width:84px}.read{padding:12px 14px;font-size:16px}}
+:root[data-skin="nokia"]{--desk:#e9eae4;--face:#f4f4ef;--hi:#f4f4ef;--sh:#a9aca0;--dk:#2b2e28;--ink:#2b2e28;--paper:#fcfcf9;--t1:#2b2e28;--t2:#2b2e28}
+[data-skin="nokia"] body{font-family:"VT323","Courier New",monospace;font-size:19px}
+[data-skin="nokia"] .raised,[data-skin="nokia"] .sunk,[data-skin="nokia"] .btn{border:2px solid var(--dk);box-shadow:none;border-radius:0}
+[data-skin="nokia"] .btn:active{background:var(--dk);color:var(--paper)}
+[data-skin="nokia"] .tb{background:var(--dk);color:var(--paper)}
+[data-skin="nokia"] .tb .btn{background:var(--paper);color:var(--ink)}
+[data-skin="nokia"] .desk{max-width:440px;margin:0 auto}
+[data-skin="nokia"] #main{border:12px solid #cfd2ca;border-radius:20px;box-shadow:inset 0 0 0 2px var(--dk)}
+[data-skin="nokia"] .task{background:#cfd2ca;border:0;color:var(--ink);border-radius:0 0 20px 20px}
+[data-skin="nokia"] .task .btn{background:#cfd2ca;color:var(--ink);border-color:var(--dk)}
+[data-skin="nokia"] .task .clock{background:var(--paper);color:var(--ink)}
+[data-skin="nokia"] tbody tr:hover,[data-skin="nokia"] tbody tr:focus-visible,[data-skin="nokia"] #genres li[aria-selected=true],[data-skin="nokia"] .card:hover,[data-skin="nokia"] .card:focus-visible,[data-skin="nokia"] #menu button:hover{background:var(--dk);color:var(--paper)}
+[data-skin="nokia"] .read{font:21px/1.35 "VT323","Courier New",monospace}
+[data-skin="nokia"] .read .meta{font:inherit}
+[data-skin="nokia"] .body{flex-direction:column}
+[data-skin="nokia"] #genres{width:auto;display:flex;flex-wrap:wrap;gap:2px;max-height:96px}
+[data-skin="nokia"] th:nth-child(n+3),[data-skin="nokia"] td:nth-child(n+3){display:none}
+[data-skin="nokia"] .th{image-rendering:pixelated}
+.cmt{border-top:1px solid color-mix(in srgb,var(--sh) 40%,transparent);padding:8px 0}
+.cmt p{margin:4px 0}
+.cdel{font-size:12px;min-height:22px;padding:1px 8px}
+.ct{width:100%;min-height:70px;font:14px Tahoma,sans-serif;padding:6px;color:var(--ink);background:var(--paper);border:2px solid;border-color:var(--sh) var(--hi) var(--hi) var(--sh)}
+.err{color:#b3261e;min-height:1.2em;font-size:13px}
+#tabs button[aria-pressed=true]{background:var(--t1);color:var(--paper)}
+.adm td button{margin-right:4px;min-height:24px;padding:1px 8px}
+.adm td{vertical-align:top}
+.scr{overflow:auto;padding:0 6px;min-height:0}
+#lo,#out{margin-left:6px}
+.task{flex-wrap:wrap}
+#layer3{z-index:8}
+#layer3 .win{width:min(380px,100%)}
+[data-skin="nokia"] .adm th,[data-skin="nokia"] .adm td{display:table-cell!important}</style>
+</head>
+<body>
+<div class="desk">
+ <div class="area">
+  <section class="win raised" id="main" aria-label="Quản trị">
+   <div class="tb"><span>🛠 Quản trị</span><span id="me" style="font-weight:400;font-size:12px"></span></div>
+   <div class="bar" id="tabs"></div>
+   <div class="body"><div class="list sunk" id="pane" style="padding:10px"></div></div>
+   <div class="status sunk" id="st" style="margin:0 6px 6px"></div>
+  </section>
+  <div class="layer" id="layer" hidden></div><div class="layer" id="layer2" hidden></div><div class="layer" id="layer3" hidden></div>
+ </div>
+ <div class="task raised">
+  <button class="btn" id="out" hidden>🚪 Đăng xuất</button>
+  <a class="btn" href="index.html" style="text-decoration:none;color:inherit;margin-left:6px">← Về trang đọc</a>
+  <div class="clock sunk" id="clock"></div>
+ </div>
+</div>
+<script>
+const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").toLowerCase();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=id=>document.getElementById(id);
+const DG=["Tình cảm","Học đường","Giả tưởng","Phiêu lưu","Kinh dị","Trinh thám","Hài hước","Cổ trang","Khoa học viễn tưởng","Đời thường","Tâm lý","Hành động"];
+const gl=i=>Array.isArray(i.genre)?i.genre:String(i.genre).split(/\s*[,;]\s*/).filter(Boolean);
+function shrink(f){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const W=280,H=392,c=document.createElement("canvas");c.width=W;c.height=H;const r=Math.max(W/im.width,H/im.height),w=im.width*r,h=im.height*r;c.getContext("2d").drawImage(im,(W-w)/2,(H-h)/2,w,h);ok(c.toDataURL("image/jpeg",.8))};im.src=fr.result};fr.readAsDataURL(f)})}
+function parse(txt){
+ const re=/^[ \t]*((?:chương|chuong|chapter|phần)\s+(?:\d+|[ivxlc]+(?![a-zà-ỹ]))[^\n]*)$/gmi,ix=[];let m;
+ while((m=re.exec(txt)))ix.push([m.index,m[1].trim(),re.lastIndex]);
+ if(!ix.length)return{intro:"",chs:[{t:"Chương 1",b:txt.trim()}]};
+ return{intro:txt.slice(0,ix[0][0]).trim(),chs:ix.map((x,i)=>({t:x[1],b:txt.slice(x[2],i+1<ix.length?ix[i+1][0]:undefined).trim()}))};
+}
+function win(title,inner){const l=$("layer");l.hidden=false;l.innerHTML=`<div class="win raised" role="dialog" aria-label="${esc(title)}"><div class="tb"><span>${esc(title)}</span><button class="btn" id="x" aria-label="Đóng">✕</button></div>${inner}</div>`;$("x").onclick=close;$("x").focus()}
+function close(){close2();$("layer").hidden=true;$("layer").innerHTML=""}
+function win2(title,inner){const l=$("layer2");l.hidden=false;l.innerHTML=`<div class="win raised" role="dialog" aria-label="${esc(title)}"><div class="tb"><span>${esc(title)}</span><button class="btn" id="x2" aria-label="Đóng">✕</button></div>${inner}</div>`;$("x2").onclick=close2;$("x2").focus()}
+function close2(){$("layer2").hidden=true;$("layer2").innerHTML=""}
+function off3(){const l=$("layer3");l.hidden=true;l.innerHTML=""}
+function ask(msg,fn){
+ const l=$("layer3");l.hidden=false;
+ l.innerHTML=`<div class="win raised" role="alertdialog" aria-label="Xác nhận xóa"><div class="tb"><span>Xác nhận xóa</span></div><div class="read sunk" style="font-size:15px;margin:6px"><p>${esc(msg)}</p><p class="meta">Việc này không hoàn tác được.</p></div><div class="acts"><button class="btn" id="an">Hủy</button><button class="btn" id="ay">Xóa</button></div></div>`;
+ $("an").onclick=off3;$("ay").onclick=()=>{off3();fn()};$("an").focus();
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("layer3").hidden){e.stopImmediatePropagation();off3()}},true);
+
+// ===== CẤU HÌNH: giống trang đọc =====
+    const SB_URL = "https://nnsmcthdrwlsktwfbtma.supabase.co/rest/v1/", //DÁN_URL_SUPABASE_VÀO_ĐÂY
+        SB_KEY = "sb_publishable_jJkTfPjZPmyxLe-nKAgbVw_e3guvFf8";  //DÁN_KHÓA_ANON_VÀO_ĐÂY
+const TS_KEY="";const DOM="truyen.example";
+// =====================================
+const sb=SB_URL.startsWith("https://")?window.supabase.createClient(SB_URL,SB_KEY):null;
+let ME=null,TAB="stories",SITE={},CAP="";
+const isAdmin=()=>ME&&ME.role==="admin";
+const emsg=m=>/Invalid login/i.test(m)?"Sai tên đăng nhập hoặc mật khẩu.":/captcha/i.test(m)?"Chưa vượt qua bước xác minh người thật.":m;
+const P=()=>$("pane");
+function tick(){$("clock").textContent=new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}
+async function maxPos(id){const r=await sb.from("chapters").select("position").eq("story_id",id).order("position",{ascending:false}).limit(1);return r.data&&r.data[0]?r.data[0].position:0}
+async function boot(){
+ if(!sb){P().innerHTML="<p>Chưa cấu hình Supabase: hãy dán URL và khóa anon ở đầu file.</p>";return}
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session)return loginView();
+ const r=await sb.from("profiles").select("username,role,banned").eq("id",session.user.id).maybeSingle();
+ if(!r.data||r.data.banned||!["admin","author"].includes(r.data.role)){P().innerHTML='<p>Tài khoản này không có quyền quản trị.</p><button class="btn" id="lo">Đăng xuất</button>';$("lo").onclick=logout;return}
+ ME={...r.data,id:session.user.id};
+ const s=await sb.from("site_settings").select("key,value");(s.data||[]).forEach(x=>SITE[x.key]=x.value);
+ $("me").textContent=ME.username+" ("+(isAdmin()?"admin":"author")+")";$("out").hidden=false;show();
+}
+async function logout(){await sb.auth.signOut();location.reload()}
+function loginView(){
+ $("tabs").innerHTML="";
+ P().innerHTML=`<form id="af" style="max-width:320px"><label>Tên đăng nhập<input name="u" required autocomplete="username"></label><label>Mật khẩu<input name="p" type="password" required autocomplete="current-password"></label>${TS_KEY?'<div id="ts"></div>':""}<div class="err" id="aerr" role="alert"></div><button class="btn" type="submit">Đăng nhập</button></form>`;
+ if(TS_KEY&&window.turnstile){CAP="";turnstile.render("#ts",{sitekey:TS_KEY,callback:t=>CAP=t})}
+ $("af").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target),o={email:d.get("u").trim().toLowerCase()+"@"+DOM,password:d.get("p")};if(TS_KEY)o.options={captchaToken:CAP};const r=await sb.auth.signInWithPassword(o);if(r.error){$("aerr").textContent=emsg(r.error.message);if(TS_KEY&&window.turnstile)turnstile.reset();return}boot()};
+}
+function tabs(){
+ const T=[["stories","Truyện"],["comments","Bình luận"]].concat(isAdmin()?[["users","Tài khoản"],["settings","Cài đặt"],["backup","Sao lưu"]]:[]);
+ $("tabs").innerHTML=T.map(([k,n])=>`<button class="btn" data-t="${k}" aria-pressed="${k===TAB}">${n}</button>`).join("");
+}
+function show(){tabs();P().onclick=P().onchange=null;({stories:tStories,comments:tComments,users:tUsers,settings:tSettings,backup:tBackup})[TAB]()}
+async function tStories(){
+ let q=sb.from("stories").select("id,title,author,published,chapters(count)").order("created_at",{ascending:false});if(!isAdmin())q=q.eq("created_by",ME.id);const r=await q,d=r.data||[];
+ P().innerHTML=`${isAdmin()?"":'<p class="meta">Bạn chỉ thấy và sửa được truyện do chính bạn thêm.</p>'}<p><button class="btn" id="ns">✍️ Thêm truyện mới</button></p><table class="adm"><thead><tr><th>Tên truyện</th><th>Tác giả</th><th>Chương</th><th></th></tr></thead><tbody>${d.map(s=>`<tr><td>${esc(s.title)}${s.published?"":" (nháp)"}</td><td>${esc(s.author)}</td><td>${s.chapters&&s.chapters[0]?s.chapters[0].count:0}</td><td><button class="btn" data-e="${s.id}">Sửa</button>${isAdmin()?`<button class="btn" data-d="${s.id}">Xóa</button>`:""}</td></tr>`).join("")}</tbody></table>`;
+ $("st").textContent=d.length+" truyện";
+ $("ns").onclick=()=>editStory();
+ P().onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.e)editStory(b.dataset.e);if(b.dataset.d)ask("Xóa truyện “"+b.closest("tr").children[0].textContent.replace(/ \(nháp\)$/,"").trim()+"” cùng toàn bộ chương và bình luận?",async()=>{await sb.from("stories").delete().eq("id",b.dataset.d);tStories()})};
+}
+async function editStory(id){
+ let s={title:"",author:"",genres:[],intro:"",published:true},cs=[];
+ if(id){const r=await sb.from("stories").select("*").eq("id",id).single();s=r.data;const c=await sb.from("chapters").select("id,position,title").eq("story_id",id).order("position");cs=c.data||[]}
+ const G=[...new Set([...(SITE.genres||[]),...s.genres])];
+ win(id?"Sửa truyện":"Thêm truyện mới",`<div class="scr"><form id="sf"><label>Tên truyện<input name="t" required value="${esc(s.title)}"></label><label>Tác giả<input name="a" required value="${esc(s.author)}"></label><fieldset><legend>Thể loại</legend>${G.map(g=>`<label class="chk"><input type="checkbox" name="g" value="${esc(g)}"${s.genres.includes(g)?" checked":""}>${esc(g)}</label>`).join("")}<label>Thể loại khác (cách nhau bằng dấu phẩy)<input name="g2"></label></fieldset><label>Lời mở đầu<textarea name="i" style="min-height:80px">${esc(s.intro)}</textarea></label><label>Ảnh bìa (bỏ trống để giữ bìa hiện tại)<input type="file" name="cv" accept="image/*"></label><label class="chk"><input type="checkbox" name="p"${s.published?" checked":""}> Hiện trên web</label><div class="err" id="serr"></div><div class="acts"><button class="btn" type="submit">Lưu truyện</button></div></form>${id?`<h3 class="sec">Chương (${cs.length})</h3><ol class="toc">${cs.map(c=>`<li><button class="tocb" data-c="${c.id}">${c.position}. ${esc(c.title)}</button></li>`).join("")}</ol><div class="acts"><button class="btn" id="nc">＋ Thêm chương</button><label class="btn" style="cursor:pointer">Nhập từ Word (.docx)<input type="file" id="dx" accept=".docx" hidden></label></div><div class="err" id="dxm"></div>`:""}</div>`);
+ $("sf").onsubmit=async e=>{
+  e.preventDefault();const d=new FormData(e.target),g=[...new Set(d.getAll("g").concat((d.get("g2")||"").split(/[,;]/)).map(x=>x.trim()).filter(Boolean))];
+  if(!g.length){$("serr").textContent="Chọn ít nhất một thể loại.";return}
+  const row={title:d.get("t").trim(),author:d.get("a").trim(),genres:g,intro:d.get("i").trim(),published:!!d.get("p"),updated_at:new Date().toISOString()},f=d.get("cv");
+  if(f&&f.size)row.cover=await shrink(f);
+  const r=id?await sb.from("stories").update(row).eq("id",id).select("id").single():await sb.from("stories").insert(row).select("id").single();
+  if(r.error){$("serr").textContent=r.error.message;return}
+  close();await tStories();$("st").textContent=id?"Đã lưu truyện.":"Đã thêm truyện mới. Bấm Sửa để thêm chương.";
+ };
+ if(!id)return;
+ document.querySelector(".toc").onclick=e=>{const b=e.target.closest(".tocb");if(b)editCh(id,b.dataset.c)};
+ $("nc").onclick=()=>editCh(id);
+ $("dx").onchange=async e=>{
+  const f=e.target.files[0],m=$("dxm");if(!f)return;
+  if(!window.mammoth){m.textContent="Chưa tải được bộ đọc Word. Hãy kiểm tra mạng.";return}
+  m.textContent="Đang đọc file...";
+  try{const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}),Q=parse(r.value.trim()),n=await maxPos(id),w=await sb.from("chapters").insert(Q.chs.map((c,i)=>({story_id:id,position:n+i+1,title:c.t,body:c.b})));if(w.error)throw w.error;if(Q.intro&&!s.intro)await sb.from("stories").update({intro:Q.intro}).eq("id",id);tStories();editStory(id)}
+  catch(x){m.textContent="Lỗi: "+(x.message||"không đọc được file")}
+ };
+}
+async function editCh(sid,cid){
+ let c={title:"",body:""};if(cid){const r=await sb.from("chapters").select("title,body").eq("id",cid).single();c=r.data}
+ win2(cid?"Sửa chương":"Thêm chương",`<div class="scr"><form id="cf"><label>Tên chương<input name="t" required value="${esc(c.title)}" placeholder="Ví dụ: Chương 1: Khởi đầu"></label><label>Nội dung (cách đoạn bằng một dòng trống)<textarea name="b" style="min-height:260px">${esc(c.body)}</textarea></label><div class="err" id="cerr"></div><div class="acts">${cid&&isAdmin()?'<button type="button" class="btn" id="cd">Xóa chương</button>':""}<button class="btn" type="submit">Lưu chương</button></div></form></div>`);
+ $("cf").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target),row={title:d.get("t").trim(),body:d.get("b").trim(),updated_at:new Date().toISOString()};
+  const r=cid?await sb.from("chapters").update(row).eq("id",cid):await sb.from("chapters").insert({...row,story_id:sid,position:(await maxPos(sid))+1});
+  if(r.error){$("cerr").textContent=r.error.message;return}close2();editStory(sid);tStories()};
+ if($("cd"))$("cd").onclick=()=>ask("Xóa chương “"+c.title+"”?",async()=>{
+  await sb.from("chapters").delete().eq("id",cid);
+  const l=await sb.from("chapters").select("id,position").eq("story_id",sid).order("position");
+  for(let i=0;i<(l.data||[]).length;i++)if(l.data[i].position!==i+1)await sb.from("chapters").update({position:i+1}).eq("id",l.data[i].id);
+  close2();editStory(sid);tStories()});
+}
+async function tComments(){
+ const r=await sb.from("comments").select("id,body,hidden,created_at,user_id,chapters(title,stories(title))").order("created_at",{ascending:false}).limit(60),d=r.data||[],ids=[...new Set(d.map(x=>x.user_id))],nm={};
+ if(ids.length){const p=await sb.from("public_profiles").select("id,username").in("id",ids);(p.data||[]).forEach(x=>nm[x.id]=x.username)}
+ P().innerHTML=`<table class="adm"><thead><tr><th>Người viết</th><th>Ở đâu</th><th>Nội dung</th><th></th></tr></thead><tbody>${d.map(x=>`<tr><td>${esc(nm[x.user_id]||"?")}</td><td>${x.chapters?esc((x.chapters.stories?x.chapters.stories.title:"")+" · "+x.chapters.title):""}</td><td>${x.hidden?"<i>(đã ẩn)</i> ":""}${esc(x.body)}</td><td><button class="btn" data-h="${x.id}" data-v="${x.hidden}">${x.hidden?"Hiện lại":"Ẩn"}</button></td></tr>`).join("")||'<tr><td colspan="4">Chưa có bình luận.</td></tr>'}</tbody></table>`;
+ $("st").textContent=d.length+" bình luận gần nhất";
+ P().onclick=async e=>{const b=e.target.closest("button");if(b&&b.dataset.h){await sb.from("comments").update({hidden:b.dataset.v!=="true"}).eq("id",b.dataset.h);tComments()}};
+}
+async function tUsers(){
+ const r=await sb.from("profiles").select("id,username,role,banned,created_at").order("created_at",{ascending:false}),d=r.data||[];
+ P().innerHTML=`<p class="meta">Muốn có author (người viết): nhờ họ tự đăng ký ở trang đọc, rồi đổi vai trò ở đây.</p><table class="adm"><thead><tr><th>Tên đăng nhập</th><th>Vai trò</th><th>Bị cấm</th></tr></thead><tbody>${d.map(u=>`<tr><td>${esc(u.username)}</td><td><select class="sunk" data-r="${u.id}"${u.id===ME.id?" disabled":""}>${[["member","Thành viên"],["author","Author"],["admin","Admin"]].map(([k,n])=>`<option value="${k}"${u.role===k?" selected":""}>${n}</option>`).join("")}</select></td><td><input type="checkbox" data-b="${u.id}"${u.banned?" checked":""}${u.id===ME.id?" disabled":""}></td></tr>`).join("")}</tbody></table>`;
+ $("st").textContent=d.length+" tài khoản";
+ P().onchange=async e=>{const t=e.target;if(t.dataset.r)await sb.from("profiles").update({role:t.value}).eq("id",t.dataset.r);if(t.dataset.b)await sb.from("profiles").update({banned:t.checked}).eq("id",t.dataset.b)};
+}
+function tSettings(){
+ P().innerHTML=`<form id="sf2"><label>Tên web<input name="n" required value="${esc(SITE.name||"")}"></label><label>Danh sách thể loại có sẵn (mỗi dòng một thể loại)<textarea name="g" style="min-height:200px">${esc((SITE.genres||[]).join("\n"))}</textarea></label><div class="err" id="serr2" role="status"></div><button class="btn" type="submit">Lưu cài đặt</button></form>`;
+ $("st").textContent="";
+ $("sf2").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target),name=d.get("n").trim(),gen=d.get("g").split("\n").map(x=>x.trim()).filter(Boolean),r=await sb.from("site_settings").upsert([{key:"name",value:name},{key:"genres",value:gen}]);$("serr2").textContent=r.error?r.error.message:"Đã lưu.";if(!r.error){SITE.name=name;SITE.genres=gen}};
+}
+function tBackup(){
+ P().innerHTML='<p>Tải toàn bộ truyện, chương, bình luận và cài đặt về máy thành một file JSON. Hãy làm định kỳ và cất ở nơi khác (ví dụ Google Drive).</p><button class="btn" id="bk">Tải bản sao lưu</button><div class="err" id="bm" role="status"></div>';
+ $("st").textContent="";
+ $("bk").onclick=async()=>{$("bm").textContent="Đang chuẩn bị...";const q=t=>sb.from(t).select("*"),[a,b,c,d]=await Promise.all([q("stories"),q("chapters"),q("comments"),q("site_settings")]);
+  if(a.error||b.error){$("bm").textContent="Lỗi: "+((a.error||b.error).message);return}
+  const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),stories:a.data,chapters:b.data,comments:c.data||[],settings:d.data||[]},null,1)],{type:"application/json"}),u=URL.createObjectURL(blob),l=document.createElement("a");
+  l.href=u;l.download="sao-luu-truyen-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(l);l.click();l.remove();URL.revokeObjectURL(u);$("bm").textContent="Đã tải xong."};
+}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){TAB=b.dataset.t;show()}};
+$("out").onclick=logout;
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("layer2").hidden)close2();else close()}});
+tick();setInterval(tick,30000);boot();
+
+const PH=matchMedia("(max-width:700px), (pointer:coarse) and (max-height:500px)");function auto(){if(PH.matches)document.documentElement.dataset.skin="nokia";else delete document.documentElement.dataset.skin}if(PH.addEventListener)PH.addEventListener("change",auto);auto();
+</script>
+</body>
+</html>
