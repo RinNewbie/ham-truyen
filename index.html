@@ -291,7 +291,7 @@ function authWin(mode){
   const d=new FormData(e.target),o={email:d.get("u").trim().toLowerCase()+"@"+DOM,password:d.get("p")};
   if(reg){
    let j;
-   try{const q=await fetch(SB_URL+"/functions/v1/dang-ky",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({username:d.get("u").trim().toLowerCase(),password:d.get("p"),captcha:CAP})});j=await q.json()}
+   try{const q=await fetch(SB_URL+"/functions/v1/smooth-service",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({username:d.get("u").trim().toLowerCase(),password:d.get("p"),captcha:CAP})});j=await q.json()}
    catch(x){j={error:"Không kết nối được máy chủ đăng ký."}}
    if(j.error){$("aerr").textContent=j.error;if(TS_KEY&&window.turnstile)turnstile.reset();return}
   }
