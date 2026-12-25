@@ -2,9 +2,10 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Hầm Truyện</title>
+<title>Quản trị</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Nơi lưu truyện sáng tác.">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<meta name="robots" content="noindex, nofollow">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
@@ -136,86 +137,37 @@ form label.chk input{padding:0}
 .task{flex-wrap:wrap}
 #layer3{z-index:8}
 #layer3 .win{width:min(380px,100%)}
-</style>
+[data-skin="nokia"] .adm th,[data-skin="nokia"] .adm td{display:table-cell!important}</style>
 </head>
 <body>
 <div class="desk">
  <div class="area">
-  <section class="win raised" id="main" aria-label="Thư viện truyện">
-   <div class="tb"><span id="ttl">📚 Hầm Truyện</span><span class="btn" aria-hidden="true">_</span></div>
-   <div class="bar">
-    <div class="fld grow"><label for="q">Tìm:</label>
-    <input id="q" type="search" class="sunk" placeholder="Tên truyện hoặc tên tác giả" autocomplete="off"><button class="btn" id="qb" type="button" aria-label="Tìm kiếm" title="Tìm kiếm"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="display:block"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l5 5" stroke-linecap="round"/></svg></button></div>
-    
-    <div class="fld"><label for="gsel">Thể loại:</label><select id="gsel" class="sunk"></select></div>
-    <button class="btn" id="vw" aria-pressed="false">▦ Bìa</button>
-   </div>
-   <div class="body">
-    
-    <div class="list sunk"><table id="tbl"><thead><tr><th>Tên truyện</th><th>Tác giả</th><th>Thể loại</th><th class="col-ch">Chương</th></tr></thead><tbody id="rows"></tbody></table><div id="empty" class="empty" hidden>Không tìm thấy truyện nào. Thử bỏ dấu hoặc chọn “Tất cả”.</div><div id="grid" hidden></div></div>
-   </div>
+  <section class="win raised" id="main" aria-label="Quản trị">
+   <div class="tb"><span>🛠 Quản trị</span><span id="me" style="font-weight:400;font-size:12px"></span></div>
+   <div class="bar" id="tabs"></div>
+   <div class="body"><div class="list sunk" id="pane" style="padding:10px"></div></div>
    <div class="status sunk" id="st" style="margin:0 6px 6px"></div>
   </section>
   <div class="layer" id="layer" hidden></div><div class="layer" id="layer2" hidden></div><div class="layer" id="layer3" hidden></div>
  </div>
  <div class="task raised">
-  <button class="btn" id="start" aria-expanded="false"><b>⊞ Start</b></button>
-  <div id="menu" class="raised"><button id="mShelf">📖 Tủ truyện của tôi</button><button id="mLogin">🔑 Đăng nhập / Đăng ký</button><button id="mAdmin" hidden>🛠 Trang quản trị</button><button id="mSkin">🎨 Đổi giao diện</button><button id="mAuto">🔄 Giao diện tự động</button><button id="mAbout">ℹ️ Về thư viện</button></div>
-  <label class="bri" title="Độ sáng màn hình (bấm đúp để về mặc định)">☀<input type="range" id="bri" min="50" max="120" value="100" aria-label="Độ sáng màn hình"></label><button class="btn" id="mt" aria-pressed="false" title="Bật/tắt nhạc nền">♪</button><span id="who" style="font-size:12px;margin-left:6px"></span><button class="btn" id="lo" hidden>🚪 Đăng xuất</button><div class="clock sunk" id="clock"></div>
+  <button class="btn" id="out" hidden>🚪 Đăng xuất</button>
+  <a class="btn" href="index.html" style="text-decoration:none;color:inherit;margin-left:6px">← Về trang đọc</a>
+  <div class="clock sunk" id="clock"></div>
  </div>
 </div>
 <script>
-// ===== CẤU HÌNH: dán thông tin Supabase của bạn vào 2 dòng dưới (SB_KEY là khóa "publishable", dạng sb_publishable_...) =====
-const SB_URL="https://nnsmcthdrwlsktwfbtma.supabase.co",SB_KEY="sb_publishable_jJkTfPjZPmyxLe-nKAgbVw_e3guvFf8";
-const TS_KEY="";          // khóa công khai Cloudflare Turnstile (để trống nếu chưa dùng captcha)
-const DOM="123.com"; // đuôi email giả, phải giống lúc tạo tài khoản admin
-// =====================================================================
-const sb=SB_URL.startsWith("https://")?window.supabase.createClient(SB_URL,SB_KEY):null;
-let BM=new Set(),STORIES=[],ME=null,SITE={},CAP="",CH=0;
-const all=()=>STORIES,chs=s=>s.chapters||[];
 const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").toLowerCase();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $=id=>document.getElementById(id);
 const DG=["Tình cảm","Học đường","Giả tưởng","Phiêu lưu","Kinh dị","Trinh thám","Hài hước","Cổ trang","Khoa học viễn tưởng","Đời thường","Tâm lý","Hành động"];
 const gl=i=>Array.isArray(i.genre)?i.genre:String(i.genre).split(/\s*[,;]\s*/).filter(Boolean);
-let genre="Tất cả",view="list";
-const PAL=[["#7a2e3a","#f3e2c7"],["#1f4e5f","#f1e8d0"],["#3d5a3a","#efe6c8"],["#5b3a6e","#f2e4d4"],["#8a5a1c","#f6ecd2"],["#2c3e66","#efe3cf"]];
-function brk(w){
- const L=(a,b)=>w.slice(a,b).join(" ").length,N=Math.min(5,w.length);
- for(let n=1;n<=N;n++){
-  const memo={};
-  const f=(i,k)=>{if(k===1)return [L(i,w.length),[w.slice(i).join(" ")]];
-   const key=i+","+k;if(memo[key])return memo[key];
-   let b=[1e9,null];
-   for(let j=i+1;j<=w.length-k+1;j++){const r=f(j,k-1),m=Math.max(L(i,j),r[0]);if(m<b[0])b=[m,[w.slice(i,j).join(" "),...r[1]]]}
-   return memo[key]=b};
-  const r=f(0,n);
-  if(r[0]<=12||n===N)return r[1];
- }
-}
-function cov(s){
- if(s.cover)return s.cover;
- let h=0;for(const c of s.id+s.title)h=(h*31+c.charCodeAt(0))>>>0;
- const [bg,fg]=PAL[h%PAL.length],lines=brk(s.title.trim().split(/\s+/));const mx=Math.max(...lines.map(l=>l.length)),fs=Math.max(14,Math.min(26,150/(mx*.6))),y0=125-(lines.length-1)*fs*.65;
- 
- 
- const t=lines.map((l,i)=>`<text x="100" y="${y0+i*fs*1.3}" text-anchor="middle" font-size="${fs}" font-weight="700">${esc(l)}</text>`).join("");
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280"><rect width="200" height="280" fill="${bg}"/><rect x="10" y="10" width="180" height="260" fill="none" stroke="${fg}" stroke-width="2"/><g fill="${fg}" font-family="Georgia,serif">${t}<text x="100" y="250" text-anchor="middle" font-size="${Math.min(13,170/(s.author.length*.55))}">${esc(s.author)}</text></g></svg>`;
- return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
-}
 function shrink(f){return new Promise((ok,no)=>{const fr=new FileReader();fr.onerror=no;fr.onload=()=>{const im=new Image();im.onerror=no;im.onload=()=>{const W=280,H=392,c=document.createElement("canvas");c.width=W;c.height=H;const r=Math.max(W/im.width,H/im.height),w=im.width*r,h=im.height*r;c.getContext("2d").drawImage(im,(W-w)/2,(H-h)/2,w,h);ok(c.toDataURL("image/jpeg",.8))};im.src=fr.result};fr.readAsDataURL(f)})}
-const DC={};
-function dith(src){return DC[src]||(DC[src]=new Promise(ok=>{const im=new Image();im.onload=()=>{const W=26,H=36,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(im,0,0,W,H);const d=x.getImageData(0,0,W,H),p=d.data,B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],P=[[37,48,31],[102,122,88],[169,187,152],[228,235,216]];for(let y=0;y<H;y++)for(let u=0;u<W;u++){const k=(y*W+u)*4;let l=(p[k]*.3+p[k+1]*.59+p[k+2]*.11)/255;l=Math.min(1,Math.max(0,(l-.5)*1.5+.5));const v=Math.round(Math.min(3,Math.max(0,l*3+(B[(y%4)*4+(u%4)]+.5)/16-.5)));p[k]=P[v][0];p[k+1]=P[v][1];p[k+2]=P[v][2]}x.putImageData(d,0,0);ok(c.toDataURL())};im.onerror=()=>ok(src);im.src=src}))}
-function thumbs(){if(document.documentElement.dataset.skin!=="nokia")return;document.querySelectorAll("img.th").forEach(el=>{const s=el.getAttribute("src");dith(s).then(u=>{if(el.getAttribute("src")===s&&document.documentElement.dataset.skin==="nokia")el.src=u})})}
-function render(){
- const q=norm($("q").value.trim()),by="all",items=all();
- const gs=["Tất cả",...new Set(items.flatMap(gl))];
- if(!gs.includes(genre))genre="Tất cả";
- $("gsel").innerHTML=gs.map(g=>`<option value="${esc(g)}"${g===genre?" selected":""}>${g==="Tất cả"?"Tất cả thể loại":esc(g)} (${g==="Tất cả"?items.length:items.filter(i=>gl(i).includes(g)).length})</option>`).join("");
- const res=items.filter(i=>(genre==="Tất cả"||gl(i).includes(genre))&&(!q||(by!=="author"&&norm(i.title).includes(q))||(by!=="title"&&norm(i.author).includes(q))));
- $("rows").innerHTML=res.map(i=>`<tr tabindex="0" data-id="${i.id}"><td><div class="tt"><img class="th" src="${cov(i)}" alt=""><span>${esc(i.title)}</span></div></td><td>${esc(i.author)}</td><td>${esc(gl(i).join(", "))}</td><td class="col-ch">${chs(i).length}</td></tr>`).join("");
- $("empty").hidden=res.length>0;$("tbl").hidden=view==="grid";$("grid").hidden=view!=="grid";$("grid").innerHTML=res.map(i=>`<div class="card" role="button" tabindex="0" data-id="${i.id}"><img src="${cov(i)}" alt=""><b>${esc(i.title)}</b><br>${esc(i.author)}</div>`).join("");thumbs();
- $("st").textContent=res.length+" truyện"+(genre!=="Tất cả"?" trong mục “"+genre+"”":"");
+function parse(txt){
+ const re=/^[ \t]*((?:chương|chuong|chapter|phần)\s+(?:\d+|[ivxlc]+(?![a-zà-ỹ]))[^\n]*)$/gmi,ix=[];let m;
+ while((m=re.exec(txt)))ix.push([m.index,m[1].trim(),re.lastIndex]);
+ if(!ix.length)return{intro:"",chs:[{t:"Chương 1",b:txt.trim()}]};
+ return{intro:txt.slice(0,ix[0][0]).trim(),chs:ix.map((x,i)=>({t:x[1],b:txt.slice(x[2],i+1<ix.length?ix[i+1][0]:undefined).trim()}))};
 }
 function win(title,inner){const l=$("layer");l.hidden=false;l.innerHTML=`<div class="win raised" role="dialog" aria-label="${esc(title)}"><div class="tb"><span>${esc(title)}</span><button class="btn" id="x" aria-label="Đóng">✕</button></div>${inner}</div>`;$("x").onclick=close;$("x").focus()}
 function close(){close2();$("layer").hidden=true;$("layer").innerHTML=""}
@@ -229,128 +181,115 @@ function ask(msg,fn){
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("layer3").hidden){e.stopImmediatePropagation();off3()}},true);
 
-const emsg=m=>/Invalid login/i.test(m)?"Sai tên đăng nhập hoặc mật khẩu.":/already|Database error/i.test(m)?"Tên đăng nhập đã có người dùng.":/captcha/i.test(m)?"Chưa vượt qua bước xác minh người thật.":m;
-async function load(){
- if(!sb){$("st").textContent="Chưa cấu hình Supabase: hãy dán URL và khóa anon ở đầu file.";return}
- const [a,b,c]=await Promise.all([
-  sb.from("stories").select("id,title,author,genres,intro,cover").eq("published",true).order("created_at",{ascending:false}),
-  sb.from("chapter_index").select("id,story_id,position,title").order("position"),
-  sb.from("site_settings").select("key,value")]);
- if(a.error){$("st").textContent="Không tải được truyện: "+a.error.message;return}
- const by={};(b.data||[]).forEach(x=>(by[x.story_id]=by[x.story_id]||[]).push({id:x.id,t:x.title}));
- STORIES=a.data.map(s=>({id:s.id,title:s.title,author:s.author,genre:s.genres||[],intro:s.intro||"",cover:s.cover,chapters:by[s.id]||[]}));
- (c.data||[]).forEach(r=>SITE[r.key]=r.value);
- if(SITE.name){document.title=SITE.name;$("ttl").textContent="📚 "+SITE.name}
- render();
+// ===== CẤU HÌNH: giống trang đọc (SB_KEY là khóa "publishable", dạng sb_publishable_...) =====
+const SB_URL="https://nnsmcthdrwlsktwfbtma.supabase.co",SB_KEY="sb_publishable_jJkTfPjZPmyxLe-nKAgbVw_e3guvFf8";
+const TS_KEY="";const DOM="123.com";
+// =====================================
+const sb=SB_URL.startsWith("https://")?window.supabase.createClient(SB_URL,SB_KEY):null;
+let ME=null,TAB="stories",SITE={},CAP="";
+const isAdmin=()=>ME&&ME.role==="admin";
+const emsg=m=>/Invalid login/i.test(m)?"Sai tên đăng nhập hoặc mật khẩu.":/captcha/i.test(m)?"Chưa vượt qua bước xác minh người thật.":m;
+const P=()=>$("pane");
+function tick(){$("clock").textContent=new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}
+async function maxPos(id){const r=await sb.from("chapters").select("position").eq("story_id",id).order("position",{ascending:false}).limit(1);return r.data&&r.data[0]?r.data[0].position:0}
+async function boot(){
+ if(!sb){P().innerHTML="<p>Chưa cấu hình Supabase: hãy dán URL và khóa anon ở đầu file.</p>";return}
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session)return loginView();
+ const r=await sb.from("profiles").select("username,role,banned").eq("id",session.user.id).maybeSingle();
+ if(!r.data||r.data.banned||!["admin","author"].includes(r.data.role)){P().innerHTML='<p>Tài khoản này không có quyền quản trị.</p><button class="btn" id="lo">Đăng xuất</button>';$("lo").onclick=logout;return}
+ ME={...r.data,id:session.user.id};
+ const s=await sb.from("site_settings").select("key,value");(s.data||[]).forEach(x=>SITE[x.key]=x.value);
+ $("me").textContent=ME.username+" ("+(isAdmin()?"admin":"author")+")";$("out").hidden=false;show();
 }
-async function who(){
- ME=null;
- if(sb){const {data:{session}}=await sb.auth.getSession();if(session){const {data}=await sb.from("profiles").select("username,role,banned").eq("id",session.user.id).maybeSingle();if(data)ME={...data,id:session.user.id}}}
- BM=new Set();if(ME){const b=await sb.from("bookmarks").select("story_id");BM=new Set((b.data||[]).map(x=>x.story_id))}
- $("who").textContent=ME?ME.username:"";$("lo").hidden=!ME;
- $("mLogin").textContent=ME?"🚪 Đăng xuất":"🔑 Đăng nhập / Đăng ký";
- $("mAdmin").hidden=!(ME&&!ME.banned&&(ME.role==="admin"||ME.role==="author"));
-}
-function authWin(mode){
- const reg=mode==="reg";
- win(reg?"Đăng ký":"Đăng nhập",`<form id="af"><label>Tên đăng nhập<input name="u" required minlength="3" maxlength="20" pattern="[a-z0-9_]+" autocomplete="username" placeholder="chữ thường không dấu, số hoặc _"></label><label>Mật khẩu<input name="p" type="password" required minlength="8" autocomplete="${reg?"new-password":"current-password"}" placeholder="ít nhất 8 ký tự"></label>${TS_KEY?'<div id="ts"></div>':""}<div class="err" id="aerr" role="alert"></div><div class="acts"><button type="button" class="btn" id="sw">${reg?"Đã có tài khoản":"Tạo tài khoản"}</button><button class="btn" type="submit">${reg?"Đăng ký":"Đăng nhập"}</button></div></form>`);
- $("sw").onclick=()=>authWin(reg?"login":"reg");
+async function logout(){await sb.auth.signOut();location.reload()}
+function loginView(){
+ $("tabs").innerHTML="";
+ P().innerHTML=`<form id="af" style="max-width:320px"><label>Tên đăng nhập<input name="u" required autocomplete="username"></label><label>Mật khẩu<input name="p" type="password" required autocomplete="current-password"></label>${TS_KEY?'<div id="ts"></div>':""}<div class="err" id="aerr" role="alert"></div><button class="btn" type="submit">Đăng nhập</button></form>`;
  if(TS_KEY&&window.turnstile){CAP="";turnstile.render("#ts",{sitekey:TS_KEY,callback:t=>CAP=t})}
- $("af").onsubmit=async e=>{
-  e.preventDefault();if(!sb){$("aerr").textContent="Web chưa được cấu hình Supabase.";return}
-  const d=new FormData(e.target),o={email:d.get("u").trim().toLowerCase()+"@"+DOM,password:d.get("p")};
-  if(TS_KEY)o.options={captchaToken:CAP};
-  const r=reg?await sb.auth.signUp(o):await sb.auth.signInWithPassword(o);
-  if(r.error){$("aerr").textContent=emsg(r.error.message);if(TS_KEY&&window.turnstile)turnstile.reset();return}
-  if(reg&&!r.data.session){$("aerr").textContent="Đã tạo tài khoản nhưng chưa vào được: chủ web cần tắt “Confirm email” trong Supabase.";return}
-  close();await who();
+ $("af").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target),o={email:d.get("u").trim().toLowerCase()+"@"+DOM,password:d.get("p")};if(TS_KEY)o.options={captchaToken:CAP};const r=await sb.auth.signInWithPassword(o);if(r.error){$("aerr").textContent=emsg(r.error.message);if(TS_KEY&&window.turnstile)turnstile.reset();return}boot()};
+}
+function tabs(){
+ const T=[["stories","Truyện"],["comments","Bình luận"]].concat(isAdmin()?[["users","Tài khoản"],["settings","Cài đặt"],["backup","Sao lưu"]]:[]);
+ $("tabs").innerHTML=T.map(([k,n])=>`<button class="btn" data-t="${k}" aria-pressed="${k===TAB}">${n}</button>`).join("");
+}
+function show(){tabs();P().onclick=P().onchange=null;({stories:tStories,comments:tComments,users:tUsers,settings:tSettings,backup:tBackup})[TAB]()}
+async function tStories(){
+ let q=sb.from("stories").select("id,title,author,published,chapters(count)").order("created_at",{ascending:false});if(!isAdmin())q=q.eq("created_by",ME.id);const r=await q,d=r.data||[];
+ P().innerHTML=`${isAdmin()?"":'<p class="meta">Bạn chỉ thấy và sửa được truyện do chính bạn thêm.</p>'}<p><button class="btn" id="ns">✍️ Thêm truyện mới</button></p><table class="adm"><thead><tr><th>Tên truyện</th><th>Tác giả</th><th>Chương</th><th></th></tr></thead><tbody>${d.map(s=>`<tr><td>${esc(s.title)}${s.published?"":" (nháp)"}</td><td>${esc(s.author)}</td><td>${s.chapters&&s.chapters[0]?s.chapters[0].count:0}</td><td><button class="btn" data-e="${s.id}">Sửa</button>${isAdmin()?`<button class="btn" data-d="${s.id}">Xóa</button>`:""}</td></tr>`).join("")}</tbody></table>`;
+ $("st").textContent=d.length+" truyện";
+ $("ns").onclick=()=>editStory();
+ P().onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.e)editStory(b.dataset.e);if(b.dataset.d)ask("Xóa truyện “"+b.closest("tr").children[0].textContent.replace(/ \(nháp\)$/,"").trim()+"” cùng toàn bộ chương và bình luận?",async()=>{await sb.from("stories").delete().eq("id",b.dataset.d);tStories()})};
+}
+async function editStory(id){
+ let s={title:"",author:"",genres:[],intro:"",published:true},cs=[];
+ if(id){const r=await sb.from("stories").select("*").eq("id",id).single();s=r.data;const c=await sb.from("chapters").select("id,position,title").eq("story_id",id).order("position");cs=c.data||[]}
+ const G=[...new Set([...(SITE.genres||[]),...s.genres])];
+ win(id?"Sửa truyện":"Thêm truyện mới",`<div class="scr"><form id="sf"><label>Tên truyện<input name="t" required value="${esc(s.title)}"></label><label>Tác giả<input name="a" required value="${esc(s.author)}"></label><fieldset><legend>Thể loại</legend>${G.map(g=>`<label class="chk"><input type="checkbox" name="g" value="${esc(g)}"${s.genres.includes(g)?" checked":""}>${esc(g)}</label>`).join("")}<label>Thể loại khác (cách nhau bằng dấu phẩy)<input name="g2"></label></fieldset><label>Lời mở đầu<textarea name="i" style="min-height:80px">${esc(s.intro)}</textarea></label><label>Ảnh bìa (bỏ trống để giữ bìa hiện tại)<input type="file" name="cv" accept="image/*"></label><label class="chk"><input type="checkbox" name="p"${s.published?" checked":""}> Hiện trên web</label><div class="err" id="serr"></div><div class="acts"><button class="btn" type="submit">Lưu truyện</button></div></form>${id?`<h3 class="sec">Chương (${cs.length})</h3><ol class="toc">${cs.map(c=>`<li><button class="tocb" data-c="${c.id}">${c.position}. ${esc(c.title)}</button></li>`).join("")}</ol><div class="acts"><button class="btn" id="nc">＋ Thêm chương</button><label class="btn" style="cursor:pointer">Nhập từ Word (.docx)<input type="file" id="dx" accept=".docx" hidden></label></div><div class="err" id="dxm"></div>`:""}</div>`);
+ $("sf").onsubmit=async e=>{
+  e.preventDefault();const d=new FormData(e.target),g=[...new Set(d.getAll("g").concat((d.get("g2")||"").split(/[,;]/)).map(x=>x.trim()).filter(Boolean))];
+  if(!g.length){$("serr").textContent="Chọn ít nhất một thể loại.";return}
+  const row={title:d.get("t").trim(),author:d.get("a").trim(),genres:g,intro:d.get("i").trim(),published:!!d.get("p"),updated_at:new Date().toISOString()},f=d.get("cv");
+  if(f&&f.size)row.cover=await shrink(f);
+  const r=id?await sb.from("stories").update(row).eq("id",id).select("id").single():await sb.from("stories").insert(row).select("id").single();
+  if(r.error){$("serr").textContent=r.error.message;return}
+  close();await tStories();$("st").textContent=id?"Đã lưu truyện.":"Đã thêm truyện mới. Bấm Sửa để thêm chương.";
+ };
+ if(!id)return;
+ document.querySelector(".toc").onclick=e=>{const b=e.target.closest(".tocb");if(b)editCh(id,b.dataset.c)};
+ $("nc").onclick=()=>editCh(id);
+ $("dx").onchange=async e=>{
+  const f=e.target.files[0],m=$("dxm");if(!f)return;
+  if(!window.mammoth){m.textContent="Chưa tải được bộ đọc Word. Hãy kiểm tra mạng.";return}
+  m.textContent="Đang đọc file...";
+  try{const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()}),Q=parse(r.value.trim()),n=await maxPos(id),w=await sb.from("chapters").insert(Q.chs.map((c,i)=>({story_id:id,position:n+i+1,title:c.t,body:c.b})));if(w.error)throw w.error;if(Q.intro&&!s.intro)await sb.from("stories").update({intro:Q.intro}).eq("id",id);tStories();editStory(id)}
+  catch(x){m.textContent="Lỗi: "+(x.message||"không đọc được file")}
  };
 }
-function open(id){
- const s=all().find(i=>i.id===id);if(!s)return;const cs=chs(s);
- win(s.title,`<div class="read sunk"><div class="rhead"><img class="big" src="${cov(s)}" alt="Bìa truyện ${esc(s.title)}"><div><h2>${esc(s.title)}</h2><div class="meta">${esc(s.author)} · ${esc(gl(s).join(", "))} · ${cs.length} chương</div></div></div>${s.intro?`<h3 class="sec">Lời mở đầu</h3>${s.intro.split(/\n\s*\n/).map(p=>"<p>"+esc(p)+"</p>").join("")}`:""}<h3 class="sec">Danh sách chương</h3><ol class="toc">${cs.map((c,k)=>`<li><button class="tocb" data-k="${k}">${esc(c.t)}</button></li>`).join("")}</ol></div><div class="acts">${musUI()}<button class="btn" id="bm">${BM.has(id)?"✓ Đã lưu vào tủ":"🔖 Lưu vào tủ truyện"}</button><button class="btn" id="ok">Đóng</button></div>`);
- $("ok").onclick=close;musBind();
- $("bm").onclick=async()=>{if(!ME){authWin("login");return}if(BM.has(id)){await sb.from("bookmarks").delete().eq("story_id",id);BM.delete(id)}else{await sb.from("bookmarks").insert({story_id:id});BM.add(id)}$("bm").textContent=BM.has(id)?"✓ Đã lưu vào tủ":"🔖 Lưu vào tủ truyện"};
- document.querySelector(".toc").onclick=e=>{const b=e.target.closest(".tocb");if(b)chap(id,+b.dataset.k)};
+async function editCh(sid,cid){
+ let c={title:"",body:""};if(cid){const r=await sb.from("chapters").select("title,body").eq("id",cid).single();c=r.data}
+ win2(cid?"Sửa chương":"Thêm chương",`<div class="scr"><form id="cf"><label>Tên chương<input name="t" required value="${esc(c.title)}" placeholder="Ví dụ: Chương 1: Khởi đầu"></label><label>Nội dung (cách đoạn bằng một dòng trống)<textarea name="b" style="min-height:260px">${esc(c.body)}</textarea></label><div class="err" id="cerr"></div><div class="acts">${cid&&isAdmin()?'<button type="button" class="btn" id="cd">Xóa chương</button>':""}<button class="btn" type="submit">Lưu chương</button></div></form></div>`);
+ $("cf").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target),row={title:d.get("t").trim(),body:d.get("b").trim(),updated_at:new Date().toISOString()};
+  const r=cid?await sb.from("chapters").update(row).eq("id",cid):await sb.from("chapters").insert({...row,story_id:sid,position:(await maxPos(sid))+1});
+  if(r.error){$("cerr").textContent=r.error.message;return}close2();editStory(sid);tStories()};
+ if($("cd"))$("cd").onclick=()=>ask("Xóa chương “"+c.title+"”?",async()=>{
+  await sb.from("chapters").delete().eq("id",cid);
+  const l=await sb.from("chapters").select("id,position").eq("story_id",sid).order("position");
+  for(let i=0;i<(l.data||[]).length;i++)if(l.data[i].position!==i+1)await sb.from("chapters").update({position:i+1}).eq("id",l.data[i].id);
+  close2();editStory(sid);tStories()});
 }
-async function chap(id,k){
- const s=all().find(i=>i.id===id),cs=chs(s),c=cs[k];if(!c)return;const tk=++CH;
- win2(c.t+" · "+s.title,`<div class="read sunk"><h2>${esc(c.t)}</h2><div class="meta">${esc(s.title)} · ${esc(s.author)}</div><div id="cb">Đang tải...</div><div id="cw" hidden><h3 class="sec">Bình luận</h3><div id="cm"></div><div id="cf"></div></div></div><div class="tocp sunk" id="tocp" hidden><ol class="toc">${cs.map((x,j)=>`<li><button class="tocb${j===k?" cur":""}" data-k="${j}">${esc(x.t)}</button></li>`).join("")}</ol></div><div class="acts"><button class="btn" id="tc">☰ Mục lục (${k+1}/${cs.length})</button><button class="btn" id="pv"${k?"":" disabled"}>‹ Trước</button><button class="btn" id="nx"${k<cs.length-1?"":" disabled"}>Sau ›</button><button class="btn" id="c2">Đóng</button></div>`);
- $("c2").onclick=close2;$("tc").onclick=e=>{e.stopPropagation();$("tocp").hidden=!$("tocp").hidden};$("tocp").onclick=e=>{const b=e.target.closest(".tocb");if(b)chap(id,+b.dataset.k)};$("layer2").onclick=()=>{const p=$("tocp");if(p)p.hidden=true};$("pv").onclick=()=>chap(id,k-1);$("nx").onclick=()=>chap(id,k+1);
- const r=await sb.from("chapters").select("body").eq("id",c.id).maybeSingle();
- if(tk!==CH||!$("cb"))return;
- if(!r.data){$("cb").innerHTML='<p>Không tải được chương này. Hãy thử lại sau.</p>';return}
- $("cb").innerHTML=r.data.body.split(/\n\s*\n/).map(p=>"<p>"+esc(p)+"</p>").join("");
- $("cw").hidden=false;loadComments(c.id,tk);
-}
-async function loadComments(cid,tk){
- const r=await sb.from("comments").select("id,body,created_at,user_id").eq("chapter_id",cid).order("created_at"),d=r.data||[],ids=[...new Set(d.map(x=>x.user_id))],nm={};
+async function tComments(){
+ const r=await sb.from("comments").select("id,body,hidden,created_at,user_id,chapters(title,stories(title))").order("created_at",{ascending:false}).limit(60),d=r.data||[],ids=[...new Set(d.map(x=>x.user_id))],nm={};
  if(ids.length){const p=await sb.from("public_profiles").select("id,username").in("id",ids);(p.data||[]).forEach(x=>nm[x.id]=x.username)}
- if(tk!==CH||!$("cm"))return;
- $("cm").innerHTML=d.map(x=>`<div class="cmt"><b>${esc(nm[x.user_id]||"Ẩn danh")}</b> <span class="meta">${new Date(x.created_at).toLocaleString("vi-VN")}</span><p>${esc(x.body)}</p>${ME&&(ME.id===x.user_id||ME.role==="admin")?`<button class="btn cdel" data-id="${x.id}">Xóa</button>`:""}</div>`).join("")||'<p class="meta">Chưa có bình luận nào.</p>';
- $("cm").onclick=async e=>{const b=e.target.closest(".cdel");if(b)ask("Xóa bình luận này?",async()=>{await sb.from("comments").delete().eq("id",b.dataset.id);loadComments(cid,tk)})};
- if(!ME||ME.banned){$("cf").innerHTML='<p class="meta">'+(ME?"Tài khoản của bạn không bình luận được.":"Đăng nhập để bình luận.")+"</p>";return}
- $("cf").innerHTML='<textarea class="ct" id="ct" maxlength="1000" placeholder="Viết bình luận..."></textarea><div class="err" id="cerr"></div><button class="btn" id="cs">Gửi bình luận</button>';
- $("cs").onclick=async()=>{const t=$("ct").value.trim();if(!t)return;$("cs").disabled=true;const w=await sb.from("comments").insert({chapter_id:cid,body:t});$("cs").disabled=false;if(w.error){$("cerr").textContent=w.error.message.includes("nhanh")?w.error.message:"Không gửi được bình luận.";return}loadComments(cid,tk)};
+ P().innerHTML=`<table class="adm"><thead><tr><th>Người viết</th><th>Ở đâu</th><th>Nội dung</th><th></th></tr></thead><tbody>${d.map(x=>`<tr><td>${esc(nm[x.user_id]||"?")}</td><td>${x.chapters?esc((x.chapters.stories?x.chapters.stories.title:"")+" · "+x.chapters.title):""}</td><td>${x.hidden?"<i>(đã ẩn)</i> ":""}${esc(x.body)}</td><td><button class="btn" data-h="${x.id}" data-v="${x.hidden}">${x.hidden?"Hiện lại":"Ẩn"}</button></td></tr>`).join("")||'<tr><td colspan="4">Chưa có bình luận.</td></tr>'}</tbody></table>`;
+ $("st").textContent=d.length+" bình luận gần nhất";
+ P().onclick=async e=>{const b=e.target.closest("button");if(b&&b.dataset.h){await sb.from("comments").update({hidden:b.dataset.v!=="true"}).eq("id",b.dataset.h);tComments()}};
 }
-function about(){win("Về web",`<div class="read sunk" style="font-size:15px"><p>${esc(SITE.name||"Hầm Truyện")}: nơi lưu truyện sáng tác. Ai cũng đọc được tự do; đăng nhập (không cần email) để bình luận và lưu truyện vào tủ.</p></div><div class="acts"><button class="btn" id="ok">Đóng</button></div>`);$("ok").onclick=close}
-function shelf(){
- if(!ME){authWin("login");return}
- const l=all().filter(s=>BM.has(s.id));
- win("Tủ truyện của tôi",`<div class="read sunk">${l.length?`<ol class="toc">${l.map(s=>`<li><button class="tocb" data-id="${s.id}">${esc(s.title)} · ${esc(s.author)}</button></li>`).join("")}</ol>`:'<p class="meta">Tủ còn trống. Mở một truyện và bấm “Lưu vào tủ truyện”.</p>'}</div><div class="acts"><button class="btn" id="ok">Đóng</button></div>`);
- $("ok").onclick=close;const t=document.querySelector(".toc");if(t)t.onclick=e=>{const b=e.target.closest(".tocb");if(b)open(b.dataset.id)};
+async function tUsers(){
+ const r=await sb.from("profiles").select("id,username,role,banned,created_at").order("created_at",{ascending:false}),d=r.data||[];
+ P().innerHTML=`<p class="meta">Muốn có author (người viết): nhờ họ tự đăng ký ở trang đọc, rồi đổi vai trò ở đây.</p><table class="adm"><thead><tr><th>Tên đăng nhập</th><th>Vai trò</th><th>Bị cấm</th></tr></thead><tbody>${d.map(u=>`<tr><td>${esc(u.username)}</td><td><select class="sunk" data-r="${u.id}"${u.id===ME.id?" disabled":""}>${[["member","Thành viên"],["author","Author"],["admin","Admin"]].map(([k,n])=>`<option value="${k}"${u.role===k?" selected":""}>${n}</option>`).join("")}</select></td><td><input type="checkbox" data-b="${u.id}"${u.banned?" checked":""}${u.id===ME.id?" disabled":""}></td></tr>`).join("")}</tbody></table>`;
+ $("st").textContent=d.length+" tài khoản";
+ P().onchange=async e=>{const t=e.target;if(t.dataset.r)await sb.from("profiles").update({role:t.value}).eq("id",t.dataset.r);if(t.dataset.b)await sb.from("profiles").update({banned:t.checked}).eq("id",t.dataset.b)};
 }
-$("mShelf").onclick=shelf;
-$("mAbout").onclick=about;
-$("mAdmin").onclick=()=>{location.href="admin.html"};
-$("mLogin").onclick=async()=>{if(ME){await sb.auth.signOut();await who()}else authWin("login")};
-$("lo").onclick=async()=>{await sb.auth.signOut();await who()};
-if(sb)sb.auth.onAuthStateChange(()=>{who()});
-
-$("qb").onclick=render;$("q").onkeydown=e=>{if(e.key==="Enter")render()};$("q").oninput=()=>{if(!$("q").value.trim())render()};
-$("gsel").onchange=e=>{genre=e.target.value;render()};
-$("rows").onclick=e=>{const tr=e.target.closest("tr");if(tr)open(tr.dataset.id)};
-$("rows").onkeydown=e=>{if(e.key==="Enter"){const tr=e.target.closest("tr");if(tr)open(tr.dataset.id)}};
-$("vw").onclick=()=>{view=view==="grid"?"list":"grid";$("vw").textContent=view==="grid"?"☰ Danh sách":"▦ Bìa";$("vw").setAttribute("aria-pressed",view==="grid");render()};
-$("grid").onclick=e=>{const c=e.target.closest(".card");if(c)open(c.dataset.id)};
-$("grid").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const c=e.target.closest(".card");if(c){e.preventDefault();open(c.dataset.id)}}};
-$("start").onclick=e=>{e.stopPropagation();const m=$("menu");m.classList.toggle("on");$("start").setAttribute("aria-expanded",m.classList.contains("on"))};
-document.addEventListener("click",()=>{$("menu").classList.remove("on");$("start").setAttribute("aria-expanded","false")});
-const TR=[["rain","🌧 Mưa nhẹ"],["sea","🌊 Sóng biển"],["box","🎼 Hộp nhạc"],["lofi","☕ Nhạc nền êm"]];
-let AC=null,master=null,stopFn=null,cur="rain",vol=.4,playing=false;
-function noise(brown){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w*.5}const s=AC.createBufferSource();s.buffer=b;s.loop=true;return s}
-function bell(f){const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+3);o.connect(g);g.connect(master);o.start(t);o.stop(t+3.1)}
-function pad(fs){const t=AC.currentTime,lp=AC.createBiquadFilter();lp.type="lowpass";lp.frequency.value=900;lp.connect(master);fs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+1);g.gain.exponentialRampToValueAtTime(.001,t+4.5);o.connect(g);g.connect(lp);o.start(t);o.stop(t+4.6)})}
-function mstart(){
- if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
- AC.resume();mstop(true);
- master=AC.createGain();master.gain.value=vol;master.connect(AC.destination);
- const nodes=[],timers=[];
- if(cur==="rain"){const n=noise(false),f=AC.createBiquadFilter(),g=AC.createGain();f.type="bandpass";f.frequency.value=2200;f.Q.value=.4;g.gain.value=.5;n.connect(f);f.connect(g);g.connect(master);n.start();nodes.push(n)}
- else if(cur==="sea"){const n=noise(true),g=AC.createGain(),o=AC.createOscillator(),d=AC.createGain();g.gain.value=.5;o.frequency.value=.1;d.gain.value=.35;o.connect(d);d.connect(g.gain);n.connect(g);g.connect(master);n.start();o.start();nodes.push(n,o)}
- else if(cur==="box"){const P=[523.25,587.33,659.25,783.99,880],go=()=>bell(P[Math.floor(Math.random()*P.length)]);go();timers.push(setInterval(go,1600))}
- else{const C=[[220,261.6,329.6],[174.6,220,261.6],[196,261.6,329.6],[196,246.9,293.7]];let i=0;const go=()=>pad(C[i++%4]);go();timers.push(setInterval(go,4000))}
- stopFn=()=>{timers.forEach(clearInterval);nodes.forEach(n=>{try{n.stop()}catch(e){}});master.disconnect()};
- playing=true;ui();
+function tSettings(){
+ P().innerHTML=`<form id="sf2"><label>Tên web<input name="n" required value="${esc(SITE.name||"")}"></label><label>Danh sách thể loại có sẵn (mỗi dòng một thể loại)<textarea name="g" style="min-height:200px">${esc((SITE.genres||[]).join("\n"))}</textarea></label><div class="err" id="serr2" role="status"></div><button class="btn" type="submit">Lưu cài đặt</button></form>`;
+ $("st").textContent="";
+ $("sf2").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target),name=d.get("n").trim(),gen=d.get("g").split("\n").map(x=>x.trim()).filter(Boolean),r=await sb.from("site_settings").upsert([{key:"name",value:name},{key:"genres",value:gen}]);$("serr2").textContent=r.error?r.error.message:"Đã lưu.";if(!r.error){SITE.name=name;SITE.genres=gen}};
 }
-function mstop(quiet){if(stopFn){stopFn();stopFn=null}playing=false;if(!quiet)ui()}
-function ui(){const t=$("mt");if(t){t.setAttribute("aria-pressed",playing);t.textContent=playing?"♪ ■":"♪"}const p=$("mp");if(p)p.textContent=playing?"■ Tắt":"▶ Phát"}
-function musUI(){return `<div class="mus"><select id="mus" class="sunk" aria-label="Nhạc nền">${TR.map(([k,n])=>`<option value="${k}"${k===cur?" selected":""}>${n}</option>`).join("")}</select><button class="btn" id="mp"></button><input type="range" id="mv" min="0" max="100" value="${Math.round(vol*100)}" aria-label="Âm lượng nhạc"></div>`}
-function musBind(){$("mus").onchange=e=>{cur=e.target.value;if(playing)mstart()};$("mp").onclick=()=>playing?mstop():mstart();$("mv").oninput=e=>{vol=e.target.value/100;if(master)master.gain.value=vol};ui()}
-$("mt").onclick=()=>playing?mstop():mstart();
-function bri(v){document.querySelector(".area").style.filter=v===100?"":"brightness("+v/100+")";$("bri").value=v;try{localStorage.setItem("gacsach:bri",v)}catch(e){}}
-$("bri").oninput=e=>bri(+e.target.value);
-$("bri").ondblclick=()=>bri(100);
-try{const b=+localStorage.getItem("gacsach:bri");if(b>=50&&b<=120)bri(b)}catch(e){}
-function skin(n,save){const r=document.documentElement;if(n)r.dataset.skin=n;else delete r.dataset.skin;$("start").querySelector("b").textContent=n?"Menu":"⊞ Start";render();if(save){try{localStorage.setItem("gacsach:skin2",n||"win")}catch(e){}}}
-const PH=matchMedia("(max-width:700px), (pointer:coarse) and (max-height:500px)");
-function auto(){let s="";try{s=localStorage.getItem("gacsach:skin2")||""}catch(e){}skin(s==="nokia"||(s!=="win"&&PH.matches)?"nokia":"")}
-$("mSkin").onclick=()=>skin(document.documentElement.dataset.skin?"":"nokia",true);
-$("mAuto").onclick=()=>{try{localStorage.removeItem("gacsach:skin2")}catch(e){}auto()};
-if(PH.addEventListener)PH.addEventListener("change",auto);auto();
+function tBackup(){
+ P().innerHTML='<p>Tải toàn bộ truyện, chương, bình luận và cài đặt về máy thành một file JSON. Hãy làm định kỳ và cất ở nơi khác (ví dụ Google Drive).</p><button class="btn" id="bk">Tải bản sao lưu</button><div class="err" id="bm" role="status"></div>';
+ $("st").textContent="";
+ $("bk").onclick=async()=>{$("bm").textContent="Đang chuẩn bị...";const q=t=>sb.from(t).select("*"),[a,b,c,d]=await Promise.all([q("stories"),q("chapters"),q("comments"),q("site_settings")]);
+  if(a.error||b.error){$("bm").textContent="Lỗi: "+((a.error||b.error).message);return}
+  const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),stories:a.data,chapters:b.data,comments:c.data||[],settings:d.data||[]},null,1)],{type:"application/json"}),u=URL.createObjectURL(blob),l=document.createElement("a");
+  l.href=u;l.download="sao-luu-truyen-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(l);l.click();l.remove();URL.revokeObjectURL(u);$("bm").textContent="Đã tải xong."};
+}
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){TAB=b.dataset.t;show()}};
+$("out").onclick=logout;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("layer2").hidden)close2();else close()}});
-function tick(){$("clock").textContent=new Date().toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"})}
-tick();setInterval(tick,30000);who();load();
+tick();setInterval(tick,30000);boot();
+
+const PH=matchMedia("(max-width:700px), (pointer:coarse) and (max-height:500px)");function auto(){if(PH.matches)document.documentElement.dataset.skin="nokia";else delete document.documentElement.dataset.skin}if(PH.addEventListener)PH.addEventListener("change",auto);auto();
 </script>
 </body>
 </html>
