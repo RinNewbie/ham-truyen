@@ -166,9 +166,9 @@ form label.chk input{padding:0}
 </div>
 <script>
 // ===== CẤU HÌNH: dán thông tin Supabase của bạn vào 2 dòng dưới (SB_KEY là khóa "publishable", dạng sb_publishable_...) =====
-const SB_URL="DÁN_URL_SUPABASE_VÀO_ĐÂY",SB_KEY="DÁN_KHÓA_ANON_VÀO_ĐÂY";
+const SB_URL="https://nnsmcthdrwlsktwfbtma.supabase.co",SB_KEY="sb_publishable_jJkTfPjZPmyxLe-nKAgbVw_e3guvFf8";
 const TS_KEY="";          // khóa công khai Cloudflare Turnstile (để trống nếu chưa dùng captcha)
-const DOM="truyen.example"; // đuôi email giả, phải giống lúc tạo tài khoản admin
+const DOM="123.com"; // đuôi email giả, phải giống lúc tạo tài khoản admin
 // =====================================================================
 const sb=SB_URL.startsWith("https://")?window.supabase.createClient(SB_URL,SB_KEY):null;
 let BM=new Set(),STORIES=[],ME=null,SITE={},CAP="",CH=0;
