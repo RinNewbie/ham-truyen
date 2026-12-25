@@ -137,6 +137,9 @@ form label.chk input{padding:0}
 .task{flex-wrap:wrap}
 #layer3{z-index:8}
 #layer3 .win{width:min(380px,100%)}
+.ttt{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:10px 0}
+.cell{width:64px;height:64px;font-size:28px;font-weight:700;padding:0}
+.cell:disabled{color:var(--ink);opacity:1}
 [data-skin="nokia"] .adm th,[data-skin="nokia"] .adm td{display:table-cell!important}</style>
 </head>
 <body>
@@ -205,9 +208,8 @@ async function boot(){
 async function logout(){await sb.auth.signOut();location.reload()}
 function loginView(){
  $("tabs").innerHTML="";
- P().innerHTML=`<form id="af" style="max-width:320px"><label>Tên đăng nhập<input name="u" required autocomplete="username"></label><label>Mật khẩu<input name="p" type="password" required autocomplete="current-password"></label>${TS_KEY?'<div id="ts"></div>':""}<div class="err" id="aerr" role="alert"></div><button class="btn" type="submit">Đăng nhập</button></form>`;
- if(TS_KEY&&window.turnstile){CAP="";turnstile.render("#ts",{sitekey:TS_KEY,callback:t=>CAP=t})}
- $("af").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target),o={email:d.get("u").trim().toLowerCase()+"@"+DOM,password:d.get("p")};if(TS_KEY)o.options={captchaToken:CAP};const r=await sb.auth.signInWithPassword(o);if(r.error){$("aerr").textContent=emsg(r.error.message);if(TS_KEY&&window.turnstile)turnstile.reset();return}boot()};
+ P().innerHTML=`<form id="af" style="max-width:320px"><label>Tên đăng nhập<input name="u" required autocomplete="username"></label><label>Mật khẩu<input name="p" type="password" required autocomplete="current-password"></label><div class="err" id="aerr" role="alert"></div><button class="btn" type="submit">Đăng nhập</button></form>`;
+ $("af").onsubmit=async e=>{e.preventDefault();const d=new FormData(e.target),o={email:d.get("u").trim().toLowerCase()+"@"+DOM,password:d.get("p")};const r=await sb.auth.signInWithPassword(o);if(r.error){$("aerr").textContent=emsg(r.error.message);return}boot()};
 }
 function tabs(){
  const T=[["stories","Truyện"],["comments","Bình luận"]].concat(isAdmin()?[["users","Tài khoản"],["settings","Cài đặt"],["backup","Sao lưu"]]:[]);
