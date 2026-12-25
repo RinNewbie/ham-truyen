@@ -136,6 +136,9 @@ form label.chk input{padding:0}
 .task{flex-wrap:wrap}
 #layer3{z-index:8}
 #layer3 .win{width:min(380px,100%)}
+.ttt{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:10px 0}
+.cell{width:64px;height:64px;font-size:28px;font-weight:700;padding:0}
+.cell:disabled{color:var(--ink);opacity:1}
 </style>
 </head>
 <body>
@@ -171,7 +174,7 @@ const TS_KEY="";          // khóa công khai Cloudflare Turnstile (để trốn
 const DOM="123.com"; // đuôi email giả, phải giống lúc tạo tài khoản admin
 // =====================================================================
 const sb=SB_URL.startsWith("https://")?window.supabase.createClient(SB_URL,SB_KEY):null;
-let BM=new Set(),STORIES=[],ME=null,SITE={},CAP="",CH=0;
+let NEED=false,BM=new Set(),STORIES=[],ME=null,SITE={},CAP="",CH=0;
 const all=()=>STORIES,chs=s=>s.chapters||[];
 const norm=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").toLowerCase();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -229,16 +232,43 @@ function ask(msg,fn){
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("layer3").hidden){e.stopImmediatePropagation();off3()}},true);
 
-const emsg=m=>/Invalid login/i.test(m)?"Sai tên đăng nhập hoặc mật khẩu.":/already|Database error/i.test(m)?"Tên đăng nhập đã có người dùng.":/captcha/i.test(m)?"Chưa vượt qua bước xác minh người thật.":m;
+// Xác minh bằng ván caro 3x3: thắng hoặc hòa để mở chương tiếp theo
+function game(ok){
+ const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ let b=Array(9).fill(""),over=false;
+ const win=p=>L.some(l=>l.every(i=>b[i]===p)),full=()=>b.every(x=>x);
+ const find=p=>{for(const l of L){const v=l.map(i=>b[i]);if(v.filter(x=>x===p).length===2&&v.includes(""))return l[v.indexOf("")]}return -1};
+ const ai=()=>{let m=find("O");if(m<0)m=find("X");if(m<0&&!b[4])m=4;if(m<0){const e=b.map((x,i)=>x?-1:i).filter(i=>i>=0);m=e[Math.floor(Math.random()*e.length)]}b[m]="O"};
+ const l=$("layer3");l.hidden=false;
+ function draw(msg){
+  l.innerHTML=`<div class="win raised" role="dialog" aria-label="Xác minh người đọc"><div class="tb"><span>Xác minh người đọc</span></div><div class="read sunk" style="font-size:15px;margin:6px"><p>Thắng hoặc hòa một ván caro 3×3 để đọc chương tiếp. Bạn là <b>X</b> và đi trước.</p><div class="ttt">${b.map((v,i)=>`<button class="btn cell" data-i="${i}" aria-label="Ô ${i+1}${v?", "+v:", trống"}"${v||over?" disabled":""}>${v}</button>`).join("")}</div><p id="gm" role="status">${msg}</p></div><div class="acts"><button class="btn" id="gc">Hủy</button></div></div>`;
+  $("gc").onclick=off3;
+  l.querySelector(".ttt").onclick=e=>{const c=e.target.closest(".cell");if(c)play(+c.dataset.i)};
+  if(!over){const f=l.querySelector(".cell:not([disabled])");if(f)f.focus()}
+ }
+ const pass=t=>{over=true;draw(t);setTimeout(()=>{off3();ok()},700)};
+ function play(i){
+  if(over||b[i])return;b[i]="X";
+  if(win("X"))return pass("Bạn thắng! Đang mở chương...");
+  if(full())return pass("Hòa! Đang mở chương...");
+  ai();
+  if(win("O")){over=true;draw("Bạn thua, sắp có ván mới...");setTimeout(()=>{b=Array(9).fill("");over=false;draw("Ván mới, bạn đi trước.")},900);return}
+  if(full())return pass("Hòa! Đang mở chương...");
+  draw("Đến lượt bạn.");
+ }
+ draw("Bạn đi trước.");
+}
+
+const emsg=m=>{const r=String(m);return(/Invalid login/i.test(r)?"Sai tên đăng nhập hoặc mật khẩu.":/is invalid|email_address_invalid/i.test(r)?"Máy chủ từ chối đuôi email giả (chủ web cần đổi đuôi email DOM).":/already registered|already been registered/i.test(r)?"Tên đăng nhập đã có người dùng.":/Database error/i.test(r)?"Không tạo được tài khoản (tên đăng nhập có thể đã tồn tại).":/signups? (not allowed|disabled)/i.test(r)?"Chủ web đang tắt đăng ký tài khoản mới.":/rate limit/i.test(r)?"Thao tác quá nhiều lần, hãy thử lại sau ít phút.":/captcha/i.test(r)?"Chưa vượt qua bước xác minh người thật.":/password/i.test(r)?"Mật khẩu chưa đạt yêu cầu của máy chủ.":"Lỗi không xác định.")+" ["+r+"]"};
 async function load(){
  if(!sb){$("st").textContent="Chưa cấu hình Supabase: hãy dán URL và khóa anon ở đầu file.";return}
  const [a,b,c]=await Promise.all([
-  sb.from("stories").select("id,title,author,genres,intro,cover").eq("published",true).order("created_at",{ascending:false}),
+  sb.from("stories").select("id,title,author,genres,intro,cover,created_by").eq("published",true).order("created_at",{ascending:false}),
   sb.from("chapter_index").select("id,story_id,position,title").order("position"),
   sb.from("site_settings").select("key,value")]);
  if(a.error){$("st").textContent="Không tải được truyện: "+a.error.message;return}
  const by={};(b.data||[]).forEach(x=>(by[x.story_id]=by[x.story_id]||[]).push({id:x.id,t:x.title}));
- STORIES=a.data.map(s=>({id:s.id,title:s.title,author:s.author,genre:s.genres||[],intro:s.intro||"",cover:s.cover,chapters:by[s.id]||[]}));
+ STORIES=a.data.map(s=>({by:s.created_by,id:s.id,title:s.title,author:s.author,genre:s.genres||[],intro:s.intro||"",cover:s.cover,chapters:by[s.id]||[]}));
  (c.data||[]).forEach(r=>SITE[r.key]=r.value);
  if(SITE.name){document.title=SITE.name;$("ttl").textContent="📚 "+SITE.name}
  render();
@@ -253,16 +283,20 @@ async function who(){
 }
 function authWin(mode){
  const reg=mode==="reg";
- win(reg?"Đăng ký":"Đăng nhập",`<form id="af"><label>Tên đăng nhập<input name="u" required minlength="3" maxlength="20" pattern="[a-z0-9_]+" autocomplete="username" placeholder="chữ thường không dấu, số hoặc _"></label><label>Mật khẩu<input name="p" type="password" required minlength="8" autocomplete="${reg?"new-password":"current-password"}" placeholder="ít nhất 8 ký tự"></label>${TS_KEY?'<div id="ts"></div>':""}<div class="err" id="aerr" role="alert"></div><div class="acts"><button type="button" class="btn" id="sw">${reg?"Đã có tài khoản":"Tạo tài khoản"}</button><button class="btn" type="submit">${reg?"Đăng ký":"Đăng nhập"}</button></div></form>`);
+ win(reg?"Đăng ký":"Đăng nhập",`<form id="af"><label>Tên đăng nhập<input name="u" required minlength="3" maxlength="20" pattern="[a-z0-9_]+" autocomplete="username" placeholder="chữ thường không dấu, số hoặc _"></label><label>Mật khẩu<input name="p" type="password" required minlength="8" autocomplete="${reg?"new-password":"current-password"}" placeholder="ít nhất 8 ký tự"></label>${reg&&TS_KEY?'<div id="ts"></div>':""}<div class="err" id="aerr" role="alert"></div><div class="acts"><button type="button" class="btn" id="sw">${reg?"Đã có tài khoản":"Tạo tài khoản"}</button><button class="btn" type="submit">${reg?"Đăng ký":"Đăng nhập"}</button></div></form>`);
  $("sw").onclick=()=>authWin(reg?"login":"reg");
- if(TS_KEY&&window.turnstile){CAP="";turnstile.render("#ts",{sitekey:TS_KEY,callback:t=>CAP=t})}
+ if(reg&&TS_KEY&&window.turnstile){CAP="";turnstile.render("#ts",{sitekey:TS_KEY,callback:t=>CAP=t})}
  $("af").onsubmit=async e=>{
   e.preventDefault();if(!sb){$("aerr").textContent="Web chưa được cấu hình Supabase.";return}
   const d=new FormData(e.target),o={email:d.get("u").trim().toLowerCase()+"@"+DOM,password:d.get("p")};
-  if(TS_KEY)o.options={captchaToken:CAP};
-  const r=reg?await sb.auth.signUp(o):await sb.auth.signInWithPassword(o);
+  if(reg){
+   let j;
+   try{const q=await fetch(SB_URL+"/functions/v1/dang-ky",{method:"POST",headers:{"Content-Type":"application/json",apikey:SB_KEY},body:JSON.stringify({username:d.get("u").trim().toLowerCase(),password:d.get("p"),captcha:CAP})});j=await q.json()}
+   catch(x){j={error:"Không kết nối được máy chủ đăng ký."}}
+   if(j.error){$("aerr").textContent=j.error;if(TS_KEY&&window.turnstile)turnstile.reset();return}
+  }
+  const r=await sb.auth.signInWithPassword(o);
   if(r.error){$("aerr").textContent=emsg(r.error.message);if(TS_KEY&&window.turnstile)turnstile.reset();return}
-  if(reg&&!r.data.session){$("aerr").textContent="Đã tạo tài khoản nhưng chưa vào được: chủ web cần tắt “Confirm email” trong Supabase.";return}
   close();await who();
  };
 }
@@ -274,13 +308,15 @@ function open(id){
  document.querySelector(".toc").onclick=e=>{const b=e.target.closest(".tocb");if(b)chap(id,+b.dataset.k)};
 }
 async function chap(id,k){
+ const s0=all().find(i=>i.id===id);
+ if(NEED&&!(ME&&(ME.role==="admin"||(ME.role==="author"&&s0&&s0.by===ME.id)))){game(()=>{NEED=false;chap(id,k)});return}
  const s=all().find(i=>i.id===id),cs=chs(s),c=cs[k];if(!c)return;const tk=++CH;
  win2(c.t+" · "+s.title,`<div class="read sunk"><h2>${esc(c.t)}</h2><div class="meta">${esc(s.title)} · ${esc(s.author)}</div><div id="cb">Đang tải...</div><div id="cw" hidden><h3 class="sec">Bình luận</h3><div id="cm"></div><div id="cf"></div></div></div><div class="tocp sunk" id="tocp" hidden><ol class="toc">${cs.map((x,j)=>`<li><button class="tocb${j===k?" cur":""}" data-k="${j}">${esc(x.t)}</button></li>`).join("")}</ol></div><div class="acts"><button class="btn" id="tc">☰ Mục lục (${k+1}/${cs.length})</button><button class="btn" id="pv"${k?"":" disabled"}>‹ Trước</button><button class="btn" id="nx"${k<cs.length-1?"":" disabled"}>Sau ›</button><button class="btn" id="c2">Đóng</button></div>`);
  $("c2").onclick=close2;$("tc").onclick=e=>{e.stopPropagation();$("tocp").hidden=!$("tocp").hidden};$("tocp").onclick=e=>{const b=e.target.closest(".tocb");if(b)chap(id,+b.dataset.k)};$("layer2").onclick=()=>{const p=$("tocp");if(p)p.hidden=true};$("pv").onclick=()=>chap(id,k-1);$("nx").onclick=()=>chap(id,k+1);
  const r=await sb.from("chapters").select("body").eq("id",c.id).maybeSingle();
  if(tk!==CH||!$("cb"))return;
  if(!r.data){$("cb").innerHTML='<p>Không tải được chương này. Hãy thử lại sau.</p>';return}
- $("cb").innerHTML=r.data.body.split(/\n\s*\n/).map(p=>"<p>"+esc(p)+"</p>").join("");
+ $("cb").innerHTML=r.data.body.split(/\n\s*\n/).map(p=>"<p>"+esc(p)+"</p>").join("");NEED=true;
  $("cw").hidden=false;loadComments(c.id,tk);
 }
 async function loadComments(cid,tk){
