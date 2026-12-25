@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Nơi lưu truyện sáng tác.">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style>
 :root{--desk:#a9c9c9;--face:#ecebe5;--hi:#ffffff;--sh:#b2b0a8;--dk:#3a3a3a;--ink:#222;--paper:#fffefb;--t1:#4a6f9c;--t2:#7fa6cf;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -165,9 +165,8 @@ form label.chk input{padding:0}
  </div>
 </div>
 <script>
-// ===== CẤU HÌNH: dán thông tin Supabase của bạn vào 2 dòng dưới =====
-    const SB_URL = "https://nnsmcthdrwlsktwfbtma.supabase.co/rest/v1/", //DÁN_URL_SUPABASE_VÀO_ĐÂY
-        SB_KEY = "sb_publishable_jJkTfPjZPmyxLe-nKAgbVw_e3guvFf8";//DÁN_KHÓA_ANON_VÀO_ĐÂY
+// ===== CẤU HÌNH: dán thông tin Supabase của bạn vào 2 dòng dưới (SB_KEY là khóa "publishable", dạng sb_publishable_...) =====
+const SB_URL="https://nnsmcthdrwlsktwfbtma.supabase.co",SB_KEY="sb_publishable_jJkTfPjZPmyxLe-nKAgbVw_e3guvFf8";
 const TS_KEY="";          // khóa công khai Cloudflare Turnstile (để trống nếu chưa dùng captcha)
 const DOM="123.com"; // đuôi email giả, phải giống lúc tạo tài khoản admin
 // =====================================================================
